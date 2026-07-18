@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>개인정보처리방침 — 지금 팔면?</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --bg: #101419; --card: #191f28; --line: #333d4b; --txt: #e5e8eb; --sub: #8b95a1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--txt);
+      font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+      padding: 40px 16px 64px;
+    }
+    main { max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--line);
+           border-radius: 16px; padding: 28px; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .date { color: var(--sub); font-size: 13px; margin-bottom: 20px; }
+    h2 { font-size: 16px; margin: 22px 0 8px; }
+    p, li { color: #c9d1d9; }
+    ul { padding-left: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border: 1px solid var(--line); }
+    th { color: var(--sub); font-weight: 600; }
+    a { color: #4da3ff; }
+    .back { display: inline-block; margin-bottom: 16px; color: var(--sub); text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./index.html">← 지금 팔면? 계산기로</a>
+  <h1>개인정보처리방침</h1>
+  <p class="date">지금 팔면? — 해외주식 양도세 오버레이 · 최종 수정 2026-07-19</p>
+
+  <h2>요약: 아무것도 수집하지 않아요</h2>
+  <ul>
+    <li>이 확장·계산기는 <b>잔고·계좌·종목·금액 등 어떠한 금융 데이터도 외부로 전송하지 않아요.</b>
+        화면의 잔고를 읽어 세금을 계산하는 과정은 전부 사용자의 브라우저 안에서만 일어나요.</li>
+    <li>개발자는 사용자를 식별할 수 있는 어떤 정보도 수신·보관·판매하지 않아요.</li>
+    <li>분석 도구(애널리틱스)·광고·트래커를 포함하지 않아요.</li>
+  </ul>
+
+  <h2>네트워크 통신</h2>
+  <p>외부와 통신하는 것은 <b>환율(USD/KRW) 조회 하나</b>뿐이며, 요청에 개인 데이터가 포함되지 않아요.</p>
+  <table>
+    <tr><th>대상</th><th>목적</th></tr>
+    <tr><td>cdn.jsdelivr.net / latest.currency-api.pages.dev</td><td>무료 환율 데이터(fawazahmed0 currency-api)</td></tr>
+    <tr><td>open.er-api.com</td><td>환율 폴백</td></tr>
+    <tr><td>api.frankfurter.dev</td><td>환율 폴백(ECB)</td></tr>
+  </table>
+
+  <h2>로컬 저장</h2>
+  <p>설정값(올해 기실현 손익, 수수료율, 수동 환율, 화면 상태)과 환율 캐시만 브라우저 내부 저장소
+     (확장은 chrome.storage.local, 웹 계산기는 localStorage)에 저장돼요. 이 값은 기기를 떠나지 않아요.</p>
+
+  <h2>확장 권한 사유</h2>
+  <ul>
+    <li><b>storage</b>: 위 설정값 저장</li>
+    <li><b>지원 증권사 웹 트레이딩 접근</b>(tossinvest.com · kbsec.com · wts.kiwoom.com · securities.miraeasset.com · shinhansec.com):
+        잔고 화면 위에 오버레이를 그리기 위한 콘텐츠 스크립트 — 읽기만 하며 어떤 데이터도 전송하지 않아요</li>
+    <li><b>환율 API 4곳 접근</b>: 환율 조회</li>
+  </ul>
+
+  <h2>문의</h2>
+  <p>크롬 웹스토어 리스팅의 지원 채널로 문의해 주세요.</p>
+</main>
+</body>
+</html>

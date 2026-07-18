@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>지금 팔면? — 해외주식 양도세 계산기 (무료·서버 전송 없음)</title>
+  <meta name="description" content="미국주식·해외주식 지금 팔면 양도세 얼마? 250만 공제 잔여, 세금 0원 매도 가능 수량, 손실 통산까지 — 입력값은 브라우저 밖으로 나가지 않아요.">
+  <meta property="og:title" content="지금 팔면? — 해외주식 양도세 계산기">
+  <meta property="og:description" content="세금 0원으로 팔 수 있는 수량까지 바로 계산. 100% 브라우저 계산, 서버 전송 없음.">
+  <style>
+    :root {
+      --bg: #101419; --card: #191f28; --card2: #212836; --line: #333d4b;
+      --txt: #e5e8eb; --sub: #8b95a1; --blue: #3182f6; --gold: #f5c442;
+      --up: #f04452; --down: #3182f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--txt);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", "Malgun Gothic", sans-serif;
+      padding: 32px 16px 64px;
+    }
+    main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    header.hero { text-align: center; padding: 16px 0 4px; }
+    .hero h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero h1 .q { color: var(--gold); }
+    .hero p.tag { color: var(--sub); margin-top: 8px; font-size: 16px; }
+    .badges { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--sub); }
+    .badge.hot { border-color: var(--gold); color: var(--gold); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .card h2 { font-size: 17px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    label { font-size: 12px; color: var(--sub); display: block; margin-bottom: 4px; }
+    input[type="text"] {
+      width: 100%; background: #0e1219; color: var(--txt); border: 1px solid var(--line);
+      border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; text-align: right;
+    }
+    input[type="text"].nm { text-align: left; }
+    input:focus { border-color: var(--blue); }
+    .fxline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); margin-bottom: 12px; flex-wrap: wrap; }
+    .fxline b { color: var(--txt); font-variant-numeric: tabular-nums; }
+    table.rows { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    table.rows th { font-size: 11px; color: var(--sub); font-weight: 600; text-align: left; padding: 4px 6px 6px; }
+    table.rows td { padding: 4px 4px; }
+    table.rows td.rm { width: 34px; text-align: center; }
+    .btn {
+      background: var(--card2); color: var(--txt); border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 14px; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn.x { padding: 6px 10px; border-radius: 8px; color: var(--sub); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+    .results { display: flex; flex-direction: column; gap: 10px; }
+    .res-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .res-row .k { color: var(--sub); font-size: 14px; }
+    .res-row .v { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; text-align: right; }
+    .res-row .v.big { font-size: 24px; }
+    .plus { color: var(--up); } .minus { color: var(--down); }
+    .muted { color: var(--sub); font-size: 12px; }
+    .divider { border: none; border-top: 1px solid var(--line); margin: 6px 0; }
+    table.per { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.per th { color: var(--sub); font-weight: 600; text-align: right; padding: 6px; font-size: 11px; }
+    table.per th:first-child, table.per td:first-child { text-align: left; }
+    table.per td { padding: 6px; text-align: right; font-variant-numeric: tabular-nums; border-top: 1px solid #262f3d; }
+    .tips { display: flex; flex-direction: column; gap: 10px; }
+    details { background: var(--card2); border-radius: 12px; padding: 12px 16px; }
+    details summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+    details p { margin-top: 8px; color: #c9d1d9; font-size: 14px; }
+    .cta { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .cta .note { color: var(--sub); font-size: 13px; }
+    footer { text-align: center; color: #6b7684; font-size: 12px; line-height: 1.8; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>지금 팔면<span class="q">?</span></h1>
+    <p class="tag">해외주식 매도 버튼 누르기 전에, 세금부터 확인하세요</p>
+    <div class="badges">
+      <span class="badge">100% 브라우저 계산</span>
+      <span class="badge">서버 전송 없음</span>
+      <span class="badge">회원가입 없음</span>
+      <span class="badge hot">연 250만 공제 · 22%</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>① 올해 상황</h2>
+    <div class="fxline">
+      환율 USD/KRW <b id="fx-value">불러오는 중…</b> <span id="fx-src"></span>
+      <input type="text" id="fx-override" placeholder="수동 입력" style="width:110px">
+    </div>
+    <div class="grid">
+      <div>
+        <label>올해 기실현 양도손익(원) — 이미 판 것들의 합계, 손실이면 마이너스</label>
+        <input type="text" id="realized" placeholder="예: -1,200,000">
+      </div>
+      <div>
+        <label>매도수수료율(%) — 모르면 비워두세요</label>
+        <input type="text" id="fee" placeholder="예: 0.07">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>② 팔까 말까 고민되는 종목</h2>
+    <table class="rows">
+      <thead>
+        <tr><th>종목명(선택)</th><th>평균단가($)</th><th>보유 수량</th><th>현재가($)</th><th></th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div style="margin-top:10px"><button class="btn" id="add-row">+ 종목 추가</button></div>
+  </section>
+
+  <section class="card results" id="result-card">
+    <h2>③ 지금 다 팔면</h2>
+    <div class="res-row"><span class="k">원화 환산 평가손익</span><span class="v big" id="r-gain">-</span></div>
+    <div class="res-row"><span class="k">올해 예상 양도세 <span class="muted">(기실현·손익통산 반영)</span></span><span class="v big" id="r-tax">-</span></div>
+    <div class="muted" id="r-tax-detail"></div>
+    <hr class="divider">
+    <div class="res-row"><span class="k">기본공제 잔여</span><span class="v" id="r-deduction">-</span></div>
+    <div class="muted">해마다 250만원이 새로 생겨요. 남은 공제만큼은 팔아도 세금이 없어요.</div>
+    <div id="per-wrap" class="hidden">
+      <hr class="divider">
+      <table class="per">
+        <thead><tr><th>종목</th><th>원화 손익</th><th>이 종목만 팔면</th><th>세금 0원 한도</th></tr></thead>
+        <tbody id="per-body"></tbody>
+      </table>
+      <p class="muted" style="margin-top:8px">'세금 0원 한도'는 다른 종목을 안 판다는 가정의 수량이에요. 이익 종목은 이 수량까지만 팔면 올해 세금이 없어요.</p>
+    </div>
+  </section>
+
+  <section class="card tips">
+    <h2>연말에 아는 사람만 쓰는 절세 4가지</h2>
+    <details open>
+      <summary>① 250만원씩 나눠 팔기 — 같은 수익, 세금은 0원</summary>
+      <p>기본공제는 <b>1년에 250만원씩 매년 새로</b> 생겨요. 차익 500만원을 12월에 한 번에 팔면 세금 55만원이지만, 12월에 250만·1월에 250만으로 나누면 <b>세금 0원</b>이에요. 위 계산기의 '세금 0원 한도' 수량이 바로 그 기준이에요.</p>
+    </details>
+    <details>
+      <summary>② 물린 종목으로 세금 지우기 (손익통산)</summary>
+      <p>같은 해에 판 이익과 손실은 서로 합쳐서 계산해요. 이익 600만원에 세금이 나올 상황이면, 물려 있는 종목을 손절해 손실을 실현하는 것만으로 세금이 줄어요. 단, <b>손실은 내년으로 이월되지 않으니</b> 이익이 난 해에 실현해야 효과가 있어요.</p>
+    </details>
+    <details>
+      <summary>③ 12월 31일에 팔면 늦어요 (결제일 기준)</summary>
+      <p>올해 세금 계산에 들어가려면 12/31까지 <b>'결제'가 완료</b>돼야 해요. 미국주식은 체결 후 이틀(T+2) 뒤에 결제되니, 보통 12월 말 마지막 2~3영업일 전에는 체결해야 해요. 정확한 올해 마지막 매도일은 매년 12월 증권사 공지로 꼭 확인하세요.</p>
+    </details>
+    <details>
+      <summary>④ "2026년 양도세 감면"은 내 얘기가 아닐 수 있어요</summary>
+      <p>올해 한시 감면(1~5월 100% 등)은 <b>RIA 계좌로 매도대금을 국내주식·국내펀드에 옮겨 1년 유지</b>하는 조건부 특례예요. 해외주식을 계속 보유하거나 판 돈을 다시 해외주식에 쓰는 경우엔 해당이 없고, 원래 규칙(250만 공제 후 22%)이 그대로 적용돼요.</p>
+    </details>
+  </section>
+
+  <section class="card cta">
+    <h2>토스증권 잔고 위에서 바로 보고 싶다면</h2>
+    <p class="note">이 계산을 토스증권 PC(WTS) 잔고 화면 위에 자동으로 띄워주는 크롬 확장을 만들고 있어요.<br>종목별 원화 손익과 '지금 팔면 세금'이 잔고 옆에 바로 붙어요.</p>
+    <a class="btn primary hidden" id="cta-ext" href="#" target="_blank" rel="noopener">크롬 확장 설치하기</a>
+    <span class="badge" id="cta-ext-soon">크롬 웹스토어 출시 준비 중</span>
+    <a class="btn hidden" id="cta-planner" href="#" target="_blank" rel="noopener">연중 절세 시뮬레이터(출시 알림 받기) →</a>
+  </section>
+
+  <footer>
+    계산 기준: 연 250만원 기본공제 후 22%(지방소득세 포함) · 같은 해 손익통산 · 결제일(T+2) 귀속 · 매도수수료 필요경비.<br>
+    표시값은 참고용 추정치예요. 실제 세액은 체결·결제일의 기준환율로 확정되니 신고 전 확정 수치를 확인하세요.<br>
+    본 계산기는 세무 상담·투자 자문이 아닌 개별성 없는 계산 도구예요. 입력값은 이 브라우저의 저장소에만 남고 어디로도 전송되지 않아요.<br>
+    <a href="./privacy.html" style="color:#6b7684">개인정보처리방침</a>
+  </footer>
+</main>
+
+<!-- BUILD:INLINE-START 배포 빌드는 아래 두 스크립트를 파일 내용으로 치환한다 (scripts/build-landing.js) -->
+<script>
+/* 숫자 파싱·표기 유틸 — 브라우저(content script)와 Node(smoke) 겸용 UMD */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.YDSFormat = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  // "1,234.56" | "$1,234" | "₩12,345" | "1,234원" | "(123.45)" | "-3.2%" | "▲1,200" | "12주" → number
+  function parseNum(text) {
+    if (typeof text === 'number') return isFinite(text) ? text : NaN;
+    if (text == null) return NaN;
+    let s = String(text).trim();
+    if (!s) return NaN;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
+    if (/^[-−▼▽]/.test(s)) neg = true;
+    s = s.replace(/[^0-9.,]/g, '');
+    if (!s || /^[.,]+$/.test(s)) return NaN;
+    s = s.replace(/,/g, '');
+    const n = parseFloat(s);
+    if (!isFinite(n)) return NaN;
+    return neg ? -n : n;
+  }
+
+  function comma(n) {
+    const v = Math.round(n);
+    const sign = v < 0 ? '-' : '';
+    return sign + Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  // 1234567 → "1,234,567원" / sign 옵션 시 "+1,234,567원"
+  function fmtKrw(n, opts) {
+    if (!isFinite(n)) return '-';
+    const sign = opts && opts.sign && n > 0 ? '+' : '';
+    return sign + comma(n) + '원';
+  }
+
+  // 압축 표기: 1.2억 / 523만 / 9,800원
+  function fmtKrwCompact(n, opts) {
+    if (!isFinite(n)) return '-';
+    const sign = n < 0 ? '-' : (opts && opts.sign && n > 0 ? '+' : '');
+    const a = Math.abs(n);
+    if (a >= 1e8) return sign + (a / 1e8).toFixed(1).replace(/\.0$/, '') + '억원';
+    if (a >= 1e4) return sign + comma(a / 1e4) + '만원';
+    return sign + comma(a) + '원';
+  }
+
+  function fmtUsd(n, opts) {
+    if (!isFinite(n)) return '-';
+    const sign = n < 0 ? '-' : (opts && opts.sign && n > 0 ? '+' : '');
+    const a = Math.abs(n);
+    return sign + '$' + a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtRate(n) {
+    if (!isFinite(n)) return '-';
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  return { parseNum, comma, fmtKrw, fmtKrwCompact, fmtUsd, fmtRate };
+});
+
+</script>
+<script>
+/* 해외주식 양도소득세 추정 엔진 — 100% 로컬 계산, 서버 전송 없음.
+ *
+ * 규칙(2026-07 기준, 정찰 문서 검증):
+ *  - 연 기본공제 250만원, 초과분 22%(양도세 20% + 지방소득세 2%)
+ *  - 같은 해 해외주식끼리 손익통산
+ *  - 귀속연도는 결제일(T+2) 기준 — 이 엔진은 "지금 팔면"의 추정치만 낸다
+ *  - 납부세액 10원 미만 절사
+ *
+ * 한계(고지 필수): 실제 양도가액·취득가액은 각 결제일의 기준환율로 환산된다.
+ * 이 엔진은 기본적으로 현재 환율을 양쪽에 적용한 근사치이며,
+ * pos.buyUsdkrw로 취득 시 환율을 넘기면 취득가액만 그 환율로 계산한다.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.YDSTax = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const CONST = {
+    NATIONAL_RATE: 0.20,      // 양도소득세 20%
+    LOCAL_ON_NATIONAL: 0.10,  // 지방소득세 = 양도소득세액의 10%
+    RATE: 0.22,               // 합산 참고용
+    BASIC_DEDUCTION: 2500000  // 연 250만원 (이월공제 없음 — 연도별 독립 계산)
+  };
+
+  function num(v) {
+    const n = typeof v === 'string' ? parseFloat(v.replace(/,/g, '')) : Number(v);
+    return isFinite(n) ? n : 0;
+  }
+
+  // 국고금 단수계산: 10원 미만 절사
+  function floor10(x) {
+    if (!isFinite(x)) return 0;
+    return Math.floor(x / 10) * 10;
+  }
+
+  // 연간 순양도차익(원) → { base, national, local, total }
+  // 과세표준은 원 미만 절사, 양도세·지방소득세는 각각 10원 미만 절사(국고금 단수계산).
+  function taxBreakdown(netGainKrw) {
+    const base = Math.floor(Math.max(0, num(netGainKrw) - CONST.BASIC_DEDUCTION));
+    const national = floor10(base * CONST.NATIONAL_RATE);
+    const local = floor10(national * CONST.LOCAL_ON_NATIONAL);
+    return { base, national, local, total: national + local };
+  }
+
+  // 연간 순양도차익(원) → 예상 세액 합계(원)
+  function taxOnNetGain(netGainKrw) {
+    return taxBreakdown(netGainKrw).total;
+  }
+
+  // 남은 기본공제(원). 기실현이 손실이면 250만 전액이 남는다.
+  function deductionLeft(realizedKrw) {
+    return Math.max(0, CONST.BASIC_DEDUCTION - Math.max(0, num(realizedKrw)));
+  }
+
+  /**
+   * 종목 1개 평가.
+   * pos: { qty, avgBuy|avgBuyUsd, cur|curUsd, ccy?: 'USD'|'KRW', buyUsdkrw? }
+   * ctx: { usdkrw, realizedKrw, feeRate }  // feeRate: 매도수수료율(예: 0.001 = 0.1%)
+   */
+  function evalPosition(pos, ctx) {
+    const qty = num(pos.qty);
+    const avg = num(pos.avgBuy != null ? pos.avgBuy : pos.avgBuyUsd);
+    const cur = num(pos.cur != null ? pos.cur : pos.curUsd);
+    const fx = num(ctx.usdkrw);
+    const isKrw = pos.ccy === 'KRW';
+    const buyFx = num(pos.buyUsdkrw) > 0 ? num(pos.buyUsdkrw) : fx;
+    const realized = num(ctx.realizedKrw);
+    const feeRate = Math.max(0, num(ctx.feeRate));
+
+    // 증권사가 원화 평가금액·총매수금액을 직접 주면 그걸 쓴다(KB 등) —
+    // 총매수금액엔 취득 시점 환율이 내장돼 있어 현재 환율 근사보다 표준 규칙에 가깝다.
+    const directVal = num(pos.valKrw);
+    const directCost = num(pos.costKrw);
+    const useDirect = directVal > 0 && directCost > 0;
+    const sellKrw = useDirect ? directVal : (isKrw ? cur * qty : cur * qty * fx);
+    const costKrw = useDirect ? directCost : (isKrw ? avg * qty : avg * qty * buyFx);
+    const feeKrw = sellKrw * feeRate;   // 매도수수료 = 필요경비
+    const gainKrw = sellKrw - costKrw - feeKrw;
+    const gainUsd = fx > 0 ? gainKrw / fx : 0;
+
+    // 이 종목만 팔 때 늘어나는(또는 통산으로 줄어드는) 세금
+    const marginalTax = taxOnNetGain(realized + gainKrw) - taxOnNetGain(realized);
+
+    // 세금 0으로 팔 수 있는 최대 수량(다른 종목 매도 없음 가정).
+    // 기실현이 손실이면 손익통산으로 무세 여유가 250만+|손실|까지 늘어난다 —
+    // 250만 상한인 표시용 deductionLeft와 다르므로 부호 있는 여유분을 따로 계산한다.
+    const perShareGainKrw = qty > 0 ? gainKrw / qty : 0;
+    const zeroTaxHeadroom = Math.max(0, CONST.BASIC_DEDUCTION - realized);
+    let zeroTaxQty;
+    if (perShareGainKrw <= 0) zeroTaxQty = qty; // 손실이면 전량 무세(오히려 통산에 유리)
+    else zeroTaxQty = Math.min(qty, Math.floor(zeroTaxHeadroom / perShareGainKrw));
+
+    return { gainKrw, gainUsd, valueKrw: sellKrw, feeKrw, marginalTax, zeroTaxQty, perShareGainKrw };
+  }
+
+  /**
+   * 포트폴리오 평가.
+   * input: { positions: pos[], usdkrw, realizedKrw, feeRate }
+   */
+  function evalPortfolio(input) {
+    const ctx = {
+      usdkrw: num(input.usdkrw),
+      realizedKrw: num(input.realizedKrw),
+      feeRate: Math.max(0, num(input.feeRate))
+    };
+    const rows = (input.positions || []).map(p => Object.assign({}, p, evalPosition(p, ctx)));
+    const totalGainKrw = rows.reduce((s, r) => s + r.gainKrw, 0);
+    const totalGainUsd = ctx.usdkrw > 0 ? totalGainKrw / ctx.usdkrw : 0;
+    const totalValueKrw = rows.reduce((s, r) => s + r.valueKrw, 0);
+    const yearNetIfSellAll = ctx.realizedKrw + totalGainKrw; // 손익통산 포함
+    const taxIfSellAll = taxOnNetGain(yearNetIfSellAll);     // 전량 매도 시 올해 총 예상 세액
+    const taxAddedBySellAll = taxIfSellAll - taxOnNetGain(ctx.realizedKrw);
+    return {
+      rows,
+      totalGainKrw, totalGainUsd, totalValueKrw,
+      yearNetIfSellAll, taxIfSellAll, taxAddedBySellAll,
+      deductionLeft: deductionLeft(ctx.realizedKrw),
+      usdkrw: ctx.usdkrw
+    };
+  }
+
+  return { CONST, taxBreakdown, taxOnNetGain, deductionLeft, evalPosition, evalPortfolio, floor10 };
+});
+
+</script>
+<!-- BUILD:INLINE-END -->
+<script>
+(function () {
+  'use strict';
+  const G = typeof globalThis !== 'undefined' ? globalThis : window;
+  const F = G.YDSFormat, T = G.YDSTax;
+  const $ = id => document.getElementById(id);
+
+  // 배포 시 채우는 링크 — null이면 해당 CTA 미노출
+  const EXTENSION_URL = null;  // 크롬 웹스토어 리스팅 URL
+  const PLANNER_URL = null;    // 절세 플래너 관심 등록(설문/대기명단) URL
+
+  const STORE_KEY = 'ydsCalc.v1';
+  let state = {
+    realized: 0, feeRate: 0, fxOverride: 0,
+    rows: [{ name: '', avg: '', qty: '', cur: '' }]
+  };
+  let fx = null;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.rows) && saved.rows.length) state = Object.assign(state, saved);
+      }
+    } catch (e) { /* 기본값 */ }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 무시 */ }
+  }
+
+  // ── 환율: currency-api(CDN) → er-api 폴백, 1시간 캐시 ──
+  async function fetchRate() {
+    try {
+      const cached = JSON.parse(localStorage.getItem('ydsCalc.fx') || 'null');
+      if (cached && cached.rate > 0 && Date.now() - cached.ts < 3600000) { fx = cached; return; }
+    } catch (e) { /* 무시 */ }
+    const sources = [
+      { name: 'currency-api', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', pick: j => j && j.usd && j.usd.krw },
+      { name: 'ER-API', url: 'https://open.er-api.com/v6/latest/USD', pick: j => j && j.rates && j.rates.KRW }
+    ];
+    for (const s of sources) {
+      try {
+        const res = await fetch(s.url);
+        if (!res.ok) continue;
+        const rate = s.pick(await res.json());
+        if (rate > 0) {
+          fx = { rate, source: s.name, ts: Date.now() };
+          try { localStorage.setItem('ydsCalc.fx', JSON.stringify(fx)); } catch (e) { /* 무시 */ }
+          return;
+        }
+      } catch (e) { /* 다음 소스 */ }
+    }
+    fx = null;
+  }
+
+  function effectiveRate() {
+    if (state.fxOverride > 0) return state.fxOverride;
+    return fx && fx.rate > 0 ? fx.rate : 0;
+  }
+
+  let fxLoading = true; // 첫 조회가 끝나기 전엔 '실패'가 아니라 '불러오는 중'
+  function renderFx() {
+    const rate = effectiveRate();
+    if (rate > 0) {
+      $('fx-value').textContent = F.fmtRate(rate);
+      $('fx-src').textContent = state.fxOverride > 0 ? '(수동)' : '(' + ((fx && fx.source) || '') + ', 일 단위 고시)';
+    } else if (fxLoading) {
+      $('fx-value').textContent = '불러오는 중…';
+      $('fx-src').textContent = '';
+    } else {
+      $('fx-value').textContent = '조회 실패';
+      $('fx-src').textContent = '— 오른쪽에 직접 입력해 주세요';
+    }
+  }
+
+  // ── 종목 행 ──
+  function rowInput(cls, value, placeholder, onInput) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    if (cls) input.className = cls;
+    input.value = value;
+    input.placeholder = placeholder;
+    input.addEventListener('input', () => { onInput(input.value); save(); compute(); });
+    return input;
+  }
+
+  function renderRows() {
+    const tbody = $('rows');
+    tbody.innerHTML = '';
+    state.rows.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      const cells = [
+        rowInput('nm', row.name, '예: 테슬라', v => { row.name = v; }),
+        rowInput(null, row.avg, '250.00', v => { row.avg = v; }),
+        rowInput(null, row.qty, '10', v => { row.qty = v; }),
+        rowInput(null, row.cur, '312.50', v => { row.cur = v; })
+      ];
+      cells.forEach(inp => {
+        const td = document.createElement('td');
+        td.appendChild(inp);
+        tr.appendChild(td);
+      });
+      const rm = document.createElement('td');
+      rm.className = 'rm';
+      if (state.rows.length > 1) {
+        const btn = document.createElement('button');
+        btn.className = 'btn x';
+        btn.textContent = '✕';
+        btn.addEventListener('click', () => { state.rows.splice(i, 1); save(); renderRows(); compute(); });
+        rm.appendChild(btn);
+      }
+      tr.appendChild(rm);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function signCls(n) { return n > 0 ? 'plus' : n < 0 ? 'minus' : ''; }
+
+  // ── 계산·결과 ──
+  function compute() {
+    const rate = effectiveRate();
+    const positions = state.rows
+      .map(r => ({ name: (r.name || '').trim(), qty: F.parseNum(r.qty), avgBuy: F.parseNum(r.avg), cur: F.parseNum(r.cur), ccy: 'USD' }))
+      .filter(p => p.qty > 0 && p.avgBuy > 0 && p.cur > 0);
+
+    const dedLeft = T.deductionLeft(state.realized);
+    $('r-deduction').textContent = F.fmtKrw(dedLeft) + ' / 250만';
+
+    if (!rate || !positions.length) {
+      $('r-gain').textContent = '-';
+      $('r-tax').textContent = '-';
+      $('r-tax-detail').textContent = rate ? '종목을 입력하면 바로 계산돼요.'
+        : (fxLoading ? '환율을 불러오는 중이에요…' : '환율을 불러오지 못했어요 — ①에서 수동 입력해 주세요.');
+      $('per-wrap').classList.add('hidden');
+      return;
+    }
+
+    const p = T.evalPortfolio({ positions, usdkrw: rate, realizedKrw: state.realized, feeRate: state.feeRate });
+    const gainEl = $('r-gain');
+    gainEl.textContent = F.fmtKrw(p.totalGainKrw, { sign: true }) + ' (' + F.fmtUsd(p.totalGainUsd, { sign: true }) + ')';
+    gainEl.className = 'v big ' + signCls(p.totalGainKrw);
+    $('r-tax').textContent = F.fmtKrw(p.taxIfSellAll);
+    const bd = T.taxBreakdown(p.yearNetIfSellAll);
+    $('r-tax-detail').textContent = p.taxIfSellAll > 0
+      ? '기실현 ' + F.fmtKrw(state.realized, { sign: true }) + ' 포함 순차익 ' + F.fmtKrw(p.yearNetIfSellAll)
+        + ' → 공제 250만 차감 후 양도세 ' + F.fmtKrw(bd.national) + ' + 지방소득세 ' + F.fmtKrw(bd.local)
+      : '순차익이 기본공제 250만원 이내라 세금이 없어요.';
+
+    const perBody = $('per-body');
+    perBody.innerHTML = '';
+    p.rows.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const tds = [
+        r.name || ('종목 ' + (i + 1)),
+        F.fmtKrwCompact(r.gainKrw, { sign: true }),
+        r.marginalTax > 0 ? '세금 ' + F.fmtKrwCompact(r.marginalTax)
+          : r.marginalTax < 0 ? '절감 ' + F.fmtKrwCompact(-r.marginalTax) : '세금 0원',
+        r.perShareGainKrw <= 0 ? '전량 (손실)' : r.zeroTaxQty >= r.qty ? '전량' : F.comma(r.zeroTaxQty) + '주'
+      ];
+      tds.forEach((txt, ci) => {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        if (ci === 1) td.className = signCls(r.gainKrw);
+        tr.appendChild(td);
+      });
+      perBody.appendChild(tr);
+    });
+    $('per-wrap').classList.remove('hidden');
+  }
+
+  // ── 시작 ──
+  load();
+
+  $('realized').value = state.realized ? F.comma(state.realized) : '';
+  $('fee').value = state.feeRate ? String(+(state.feeRate * 100).toFixed(4)) : ''; // FP 노이즈 제거
+  $('fx-override').value = state.fxOverride > 0 ? String(state.fxOverride) : '';
+
+  $('realized').addEventListener('input', () => {
+    const n = F.parseNum($('realized').value);
+    state.realized = isFinite(n) ? n : 0;
+    save(); compute();
+  });
+  $('fee').addEventListener('input', () => {
+    const n = F.parseNum($('fee').value);
+    state.feeRate = isFinite(n) && n >= 0 ? n / 100 : 0;
+    save(); compute();
+  });
+  $('fx-override').addEventListener('input', () => {
+    const n = F.parseNum($('fx-override').value);
+    state.fxOverride = isFinite(n) && n > 0 ? n : 0;
+    save(); renderFx(); compute();
+  });
+  $('add-row').addEventListener('click', () => {
+    state.rows.push({ name: '', avg: '', qty: '', cur: '' });
+    save(); renderRows();
+  });
+
+  if (EXTENSION_URL) {
+    $('cta-ext').href = EXTENSION_URL;
+    $('cta-ext').classList.remove('hidden');
+    $('cta-ext-soon').classList.add('hidden');
+  }
+  if (PLANNER_URL) {
+    $('cta-planner').href = PLANNER_URL;
+    $('cta-planner').classList.remove('hidden');
+  }
+
+  renderRows();
+  renderFx();
+  compute();
+  fetchRate().then(() => { fxLoading = false; renderFx(); compute(); });
+})();
+</script>
+</body>
+</html>
